@@ -1,0 +1,359 @@
+:root {
+    --primary: #87CEEB; /* Sky blue background */
+    --ui-bg: rgba(15, 23, 42, 0.7);
+    --ui-border: rgba(255, 255, 255, 0.1);
+    --text: #F8FAFC;
+    --accent: #38BDF8;
+    --health-player: #ef4444;
+    --health-boss: #b91c1c; /* Deep red/purple maybe? #a855f7 */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    overflow: hidden;
+    background-color: var(--primary);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+}
+
+canvas {
+    display: block;
+    image-rendering: pixelated; /* Keeps blocks sharp if we scale */
+}
+
+/* Base UI Container */
+#ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Let clicks pass through to canvas */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+}
+
+/* Reactivate pointer events for panels so we can click them */
+.top-left-panel, .toolbar, .inventory-modal, .game-over-modal {
+    pointer-events: auto;
+}
+
+/* Top Left Panel (Header & Health) */
+.top-left-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+.header {
+    background: var(--ui-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 15px 25px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.header h1 {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.header p {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-bottom: 10px;
+}
+
+/* Buttons */
+.action-btn {
+    background: rgba(220, 38, 38, 0.8);
+    color: white;
+    border: 1px solid #7f1d1d;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: rgba(220, 38, 38, 1);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+}
+
+/* Health Bars */
+.health-container {
+    background: var(--ui-bg);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    width: 250px;
+}
+
+.health-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+}
+
+.health-bar {
+    width: 100%;
+    height: 16px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.health-fill {
+    height: 100%;
+    background: var(--health-player);
+    width: 100%; /* Default full */
+    transition: width 0.2s ease-out;
+}
+
+/* Boss Panel */
+.boss-panel {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    background: var(--ui-bg);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    text-align: center;
+    box-shadow: 0 0 20px rgba(139, 0, 0, 0.3);
+}
+
+.boss-label {
+    color: #ef4444; /* Red text */
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.boss-health-bar {
+    height: 20px;
+}
+
+.boss-health-fill {
+    background: linear-gradient(90deg, #991b1b, #dc2626);
+}
+
+/* Toolbar (Hotbar) */
+.toolbar {
+    align-self: center;
+    background: var(--ui-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+/* Slot Styling used in both Toolbar & Inventory */
+.slot {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.4);
+    border: 2px solid transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.slot:hover {
+    transform: translateY(-2px);
+    background: rgba(0,0,0,0.6);
+}
+
+.slot.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+}
+
+.slot .block-preview {
+    width: 28px;
+    height: 28px;
+    border-radius: 2px;
+}
+
+.slot .item-name-tooltip {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    margin-bottom: 8px;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.slot:hover .item-name-tooltip {
+    display: block;
+}
+
+.slot .number {
+    position: absolute;
+    top: 2px; /* Changed from bottom to top for tool hotkeys */
+    left: 4px;
+    font-size: 0.65rem;
+    font-weight: bold;
+    text-shadow: 1px 1px 0 #000;
+    opacity: 0.8;
+}
+
+/* Full Inventory Modal */
+.inventory-modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    padding: 25px;
+    width: 80%;
+    max-width: 600px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+}
+
+.inventory-modal h2 {
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 10px;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.inventory-hint {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* Game Over Screen */
+.game-over-modal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.death-text {
+    font-size: 5rem;
+    color: #dc2626;
+    text-shadow: 0 0 20px rgba(220,38,38,0.5);
+    margin-bottom: 30px;
+    letter-spacing: 5px;
+}
+
+.respawn-btn {
+    font-size: 1.2rem;
+    padding: 12px 30px;
+}
+
+/* Utilities */
+.hidden {
+    display: none !important;
+}
+
+/* Hamburger Menu */
+.menu-btn {
+    pointer-events: auto;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 45px;
+    height: 45px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    backdrop-filter: blur(8px);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    z-index: 100;
+    transition: all 0.2s;
+}
+
+.menu-btn:hover {
+    background: rgba(30, 41, 59, 1);
+    transform: translateY(-2px);
+}
+
+.menu-btn span {
+    display: block;
+    width: 24px;
+    height: 3px;
+    background: white;
+    border-radius: 2px;
+}
+
+/* New Menu Buttons */
+.menu-lg-btn {
+    padding: 14px 24px;
+}
+
+.btn-danger {
+    background: rgba(185, 28, 28, 0.8);
+    border-color: #7f1d1d;
+}
+
+.btn-danger:hover {
+    background: rgba(185, 28, 28, 1);
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.4);
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Terraria MVP - RPG Update</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body oncontextmenu="return false;">
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="ui">
+        <!-- Hamburger Menu -->
+        <div id="menuBtn" class="menu-btn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <!-- Top Left: Player Status & Info -->
+        <div class="top-left-panel">
+            <div class="header">
+                <h1>Terraria Clone</h1>
+                <p>Press <b>E</b> for Inventory/Crafting.</p>
+                <button id="summonBtn" class="action-btn">Demonic Altar (Summon Boss)</button>
+            </div>
+            
+            <div class="health-container">
+                <div class="health-label">Player HP</div>
+                <div class="health-bar">
+                    <div class="health-fill" id="playerHealthFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Center: Boss Status (Hidden default) -->
+        <div id="boss-panel" class="boss-panel hidden">
+            <div class="health-label boss-label">The Slime King</div>
+            <div class="health-bar boss-health-bar">
+                <div class="health-fill boss-health-fill" id="bossHealthFill"></div>
+            </div>
+        </div>
+
+        <!-- Full Inventory Modal (Hidden default) -->
+        <div id="inventoryUI" class="inventory-modal hidden">
+            <h2>Inventory</h2>
+            <div class="inventory-grid" id="inventoryGrid">
+                <!-- All available items injected here -->
+            </div>
+            <p class="inventory-hint">Click an item to equip it to your selected hotbar slot.</p>
+        </div>
+        
+        <!-- Game Over Screen -->
+        <div id="gameOverUI" class="game-over-modal hidden">
+            <h1 class="death-text">YOU DIED</h1>
+            <button id="respawnBtn" class="action-btn respawn-btn">Respawn</button>
+        </div>
+
+        <!-- Pause Menu Modal -->
+        <div id="pauseMenuUI" class="inventory-modal hidden">
+            <h2 style="text-align:center;">Game Paused</h2>
+            <div class="menu-buttons">
+                <button id="tutorialBtn" class="action-btn menu-lg-btn">How to Play</button>
+                <button id="resumeBtn" class="action-btn menu-lg-btn">Resume Game</button>
+                <button id="exitBtn" class="action-btn menu-lg-btn btn-danger">Exit Game</button>
+            </div>
+        </div>
+
+        <!-- Tutorial Modal -->
+        <div id="tutorialUI" class="inventory-modal hidden">
+            <h2>Tutorial / Controls</h2>
+            <div class="tutorial-content">
+                <p><b>Movement:</b> A & D to move horizontally. W or SPACE to jump.</p>
+                <p><b>Camera & Cursor:</b> The camera follows you automatically. Use your mouse to aim where you build or mine.</p>
+                <p><b>Mining:</b> Select a tool/block from your Hotbar (keys 1-9) or left click an empty slot. Point at an existing block near you, and <b>Left-Click</b> to break it.</p>
+                <p><b>Placing:</b> <b>Right-Click</b> to place your selected block on an empty space or leaf block.</p>
+                <p><b>Inventory:</b> Press <b>E</b> to open your full inventory to assign new items to your hotbar.</p>
+                <p><b>Combat:</b> Equip the Iron Sword. Face an enemy and <b>Left-Click</b> repeatedly when they are close!</p>
+                <p><b>Flight:</b> Equip Angel Wings and hold the Jump button.</p>
+            </div>
+            <div style="text-align:center; margin-top: 20px;">
+                <button id="closeTutorialBtn" class="action-btn">Understood!</button>
+            </div>
+        </div>
+
+        <!-- Toolbar (Hotbar) -->
+        <div class="toolbar" id="toolbar">
+            <!-- Slots 1-9 injected here via JS -->
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
